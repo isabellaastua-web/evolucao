@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Evolução Interativa</title>
+    <style>
+        :root {
+            --primaryBlue: #004F98;
+            --lightBlue: #E8F1F5;
+            --borderGray: #CCCCCC;
+            --white: #FFFFFF;
+            --textDark: #333333;
+            --successGreen: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: var(--textDark);
+            padding: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        .header {
+            background-color: var(--primaryBlue);
+            color: var(--white);
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Cartões de Seções (tcolorbox equivalente) */
+        .card {
+            background-color: var(--white);
+            border: 1px solid var(--borderGray);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            background-color: rgba(0, 79, 152, 0.1);
+            color: var(--primaryBlue);
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--borderGray);
+        }
+
+        /* Variações de cor das seções */
+        .bg-lightblue {
+            background-color: var(--lightBlue);
+        }
+        .bg-lightblue .card-header {
+            background-color: rgba(0, 79, 152, 0.15);
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        /* Estilo dos Campos de Entrada */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #444;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--borderGray);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background-color: var(--white);
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primaryBlue);
+            box-shadow: 0 0 0 2px rgba(0, 79, 152, 0.1);
+        }
+
+        /* Área de Resultados */
+        .result-card {
+            background-color: #fcfcfc;
+            border: 2px solid var(--primaryBlue);
+        }
+
+        .result-title {
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--primaryBlue);
+        }
+
+        .output-textarea {
+            width: 100%;
+            height: 180px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.85rem;
+            background-color: var(--white);
+            border: 1px solid var(--borderGray);
+            border-radius: 4px;
+            padding: 10px;
+            resize: vertical;
+        }
+
+        /* Botões de Cópia e Ações */
+        .btn {
+            display: inline-block;
+            background-color: var(--primaryBlue);
+            color: var(--white);
+            border: none;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            text-align: center;
+            transition: background-color 0.2s;
+            user-select: none;
+        }
+
+        .btn:active {
+            background-color: #003666;
+        }
+
+        .btn-success {
+            background-color: var(--successGreen);
+        }
+        .btn-success:active {
+            background-color: #1e7e34;
+        }
+
+        .btn-reset {
+            background-color: #6c757d;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        .btn-reset:active {
+            background-color: #545b62;
+        }
+
+        /* Ajustes de Feedback */
+        .copied-toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 10px;
+            position: fixed;
+            z-index: 999;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+        }
+
+        .copied-toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        Plataforma de Evolução Interativa — Cirurgia Geral
+    </div>
+
+    <form id="evolucaoForm">
+        
+        <!-- --- SESSÃO 1: IDENTIFICAÇÃO --- -->
+        <div class="card bg-lightblue">
+            <div class="card-header">1. IDENTIFICAÇÃO E DADOS GERAIS</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Nome:</label>
+                    <input type="text" id="nome">
+                </div>
+                <div class="form-group">
+                    <label>Idade:</label>
+                    <input type="text" id="idade">
+                </div>
+                <div class="form-group">
+                    <label>Leito:</label>
+                    <input type="text" id="leito">
+                </div>
+                <div class="form-group">
+                    <label>AP (Antecedentes Pessoais):</label>
+                    <input type="text" id="ap">
+                </div>
+                <div class="form-group">
+                    <label>MUC (Medicamentos em Uso):</label>
+                    <input type="text" id="muc">
+                </div>
+                <div class="form-group">
+                    <label>Alergias:</label>
+                    <input type="text" id="alergias">
+                </div>
+                <div class="form-group">
+                    <label>HEV (Hábitos de Vida):</label>
+                    <input type="text" id="hev">
+                </div>
+                <div class="form-group">
+                    <label>ACx (Antecedentes Cirúrgicos):</label>
+                    <input type="text" id="acx">
+                </div>
+            </div>
+        </div>
+
+        <!-- --- SESSÃO 2: AVALIAÇÃO CLÍNICA --- -->
+        <div class="card">
+            <div class="card-header">2. AVALIAÇÃO DO PACIENTE (ÚLTIMAS 24 HORAS)</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Queixas das últimas 24h:</label>
+                    <input type="text" id="queixas">
+                </div>
+                <div class="form-group">
+                    <label>Diurese:</label>
+                    <input type="text" id="diurese">
+                </div>
+                <div class="form-group">
+                    <label>Evacuação:</label>
+                    <input type="text" id="evacuacao">
+                </div>
+                <div class="form-group">
+                    <label>Dieta:</label>
+                    <input type="text" id="dieta">
+                </div>
+                <div class="form-group">
+                    <label>Exames laboratoriais:</label>
+                    <input type="text" id="exLab">
+                </div>
+                <div class="form-group">
+                    <label>Exames de imagem:</label>
+                    <input type="text" id="exImg">
+                </div>
+                <div class="form-group">
+                    <label>Palpação abdominal superficial e profunda:</label>
+                    <input type="text" id="palpacao">
+                </div>
+                <div class="form-group">
+                    <label>Aspecto das suturas:</label>
+                    <input type="text" id="suturas">
+                </div>
+                <div class="form-group">
+                    <label>Outras informações:</label>
+                    <input type="text" id="outrasInfo">
+                </div>
+            </div>
+        </div>
+
+        <!-- --- SESSÃO 3: CONDUTAS --- -->
+        <div class="card bg-lightblue">
+            <div class="card-header">3. TERAPÊUTICA E CONDUTAS</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Laxativos/Anti-eméticos:</label>
+                    <input type="text" id="laxativos">
+                </div>
+                <div class="form-group">
+                    <label>Analgesia:</label>
+                    <input type="text" id="analgesia">
+                </div>
+                <div class="form-group">
+                    <label>ATB (Antibioticoterapia):</label>
+                    <input type="text" id="atb">
+                </div>
+                <div class="form-group">
+                    <label>Observações:</label>
+                    <input type="text" id="observacoes">
+                </div>
+            </div>
+        </div>
+
+        <!-- --- SESSÃO 4: DETALHES DA INTERNAÇÃO --- -->
+        <div class="card">
+            <div class="card-header">4. DETALHES DA INTERNAÇÃO</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Dia de internação:</label>
+                    <input type="text" id="intDia">
+                </div>
+                <div class="form-group">
+                    <label>Síndromes:</label>
+                    <input type="text" id="intSindromes">
+                </div>
+                <div class="form-group">
+                    <label>Exames utilizados:</label>
+                    <input type="text" id="intExames">
+                </div>
+            </div>
+        </div>
+
+        <!-- --- RESULTADOS --- -->
+        <div class="card result-card">
+            <div class="card-header" style="background-color: var(--primaryBlue); color: white;">
+                TEXTO MODELO GERADO (ATUALIZAÇÃO EM TEMPO REAL)
+            </div>
+            <div class="card-body">
+                
+                <div class="result-title">Modelo de Entrada Simples:</div>
+                <textarea id="saidaModeloSimples" class="output-textarea" readonly></textarea>
+                <button type="button" class="btn btn-success" onclick="copiarTexto('saidaModeloSimples')">COPIAR ENTRADA SIMPLES</button>
+
+                <div class="result-title">Evolução Formatada (Prontuário):</div>
+                <textarea id="saidaEvolucao" class="output-textarea" style="height: 250px;" readonly></textarea>
+                <button type="button" class="btn btn-success" onclick="copiarTexto('saidaEvolucao')">COPIAR EVOLUÇÃO COMPLETA</button>
+
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-reset" onclick="resetarFormulario()">LIMPAR TODOS OS CAMPOS</button>
+    </form>
+
+    <div id="toast" class="copied-toast">Texto copiado!</div>
+
+    <script>
+        const inputs = document.querySelectorAll('#evolucaoForm input[type="text"]');
+        
+        // Listener para atualizar saídas a cada caractere digitado
+        inputs.forEach(input => {
+            input.addEventListener('input', atualizarCampos);
+        });
+
+        function atualizarCampos() {
+            // Obter valores
+            const nome = document.getElementById("nome").value;
+            const idade = document.getElementById("idade").value;
+            const leito = document.getElementById("leito").value;
+            const ap = document.getElementById("ap").value;
+            const muc = document.getElementById("muc").value;
+            const alergias = document.getElementById("alergias").value;
+            const hev = document.getElementById("hev").value;
+            const acx = document.getElementById("acx").value;
+            
+            const queixas = document.getElementById("queixas").value;
+            const diurese = document.getElementById("diurese").value;
+            const evacuacao = document.getElementById("evacuacao").value;
+            const dieta = document.getElementById("dieta").value;
+            const exLab = document.getElementById("exLab").value;
+            const exImg = document.getElementById("exImg").value;
+            const palpacao = document.getElementById("palpacao").value;
+            const suturas = document.getElementById("suturas").value;
+            const outrasInfo = document.getElementById("outrasInfo").value;
+            
+            const laxativos = document.getElementById("laxativos").value;
+            const analgesia = document.getElementById("analgesia").value;
+            const atb = document.getElementById("atb").value;
+            const observacoes = document.getElementById("observacoes").value;
+            
+            const intDia = document.getElementById("intDia").value;
+            const intSindromes = document.getElementById("intSindromes").value;
+            const intExames = document.getElementById("intExames").value;
+
+            // Formatação de datas e quebras
+            const nl = "\n";
+            const dnl = "\n\n";
+            const h = "#";
+            const d = new Date();
+            const dataHoje = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+
+            // 1. Geração do Modelo Simples
+            document.getElementById("saidaModeloSimples").value = 
+                "Unidade de internacao: " + leito + dnl + 
+                nome + ", " + idade + " anos" + dnl + 
+                intDia + " dia de internacao por " + intSindromes + " evidenciada em " + intExames + "." + dnl + 
+                "Queixas das ultimas 24h: " + queixas + dnl + 
+                "Diurese: " + diurese + dnl + 
+                "Evacuacao: " + evacuacao + dnl + 
+                "Palpacao abdominal superficial e profunda " + palpacao + ", suturas " + suturas + " e " + outrasInfo + dnl + 
+                exLab + dnl + 
+                exImg + dnl + 
+                "Em uso de: " + nl + 
+                "- " + laxativos + nl + 
+                "- " + analgesia + nl + 
+                "- " + atb + dnl + 
+                "Observações: " + observacoes;
+
+            // 2. Geração da Evolução Formatada
+            document.getElementById("saidaEvolucao").value = 
+                "EVOLUCAO" + dnl + 
+                nome + dnl + 
+                "Data: " + dataHoje + dnl + 
+                h + "CIRURGIA GERAL - ENFERMARIA" + dnl + 
+                h + "HD: " + intSindromes + dnl + 
+                h + "HPMA:" + dnl + 
+                h + "AP: " + ap + dnl + 
+                h + "MUC: " + muc + dnl + 
+                h + "ALERGIAS: " + alergias + dnl + 
+                h + "HEV: " + hev + dnl + 
+                h + "ACX: " + acx + dnl + 
+                h + "EVOLUCAO: Avalio paciente em leito de enfermaria, hemodinamicamente estavel, lucido, contactuante e colaborativo. Dieta " + dieta + ". Diurese " + diurese + ". Evacuacao " + evacuacao + ". Refere " + queixas + ". Em uso de " + atb + ". " + observacoes + "." + dnl + 
+                h + "EXAME FISICO: REG, CORADA, HIDRATADA, ACIANOTICA, ANICTERICA, AFEBRIL. ABDOME FLACIDO, PALPACAO ABDOMINAL SUPERFICIAL E PROFUNDA " + palpacao + ", suturas " + suturas + " e " + outrasInfo + "." + dnl + 
+                h + "EXAMES LABORATORIAIS: " + exLab + dnl + 
+                h + "EXAMES DE IMAGEM: " + exImg + dnl + 
+                h + "CONDUTA: Conforme discutido com preceptoria,";
+        }
+
+        // Função de Cópia Rápida para o Celular
+        function copiarTexto(idCampo) {
+            const campo = document.getElementById(idCampo);
+            campo.select();
+            campo.setSelectionRange(0, 99999); // Para Mobile
+
+            try {
+                navigator.clipboard.writeText(campo.value);
+                mostrarToast();
+            } catch (err) {
+                // Fallback para navegadores antigos de celular
+                document.execCommand("copy");
+                mostrarToast();
+            }
+        }
+
+        function mostrarToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "copied-toast show";
+            setTimeout(() => { toast.className = "copied-toast"; }, 3000);
+        }
+
+        function resetarFormulario() {
+            if(confirm("Deseja mesmo limpar todos os campos preenchidos?")) {
+                document.getElementById("evolucaoForm").reset();
+                atualizarCampos();
+            }
+        }
+
+        // Inicializar campos vazios no carregamento
+        window.onload = atualizarCampos;
+    </script>
+</body>
+</html>
