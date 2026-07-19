@@ -333,6 +333,10 @@
                     <label>Exames utilizados:</label>
                     <input type="text" id="intExames">
                 </div>
+                <div class="form-group">
+                    <label>Complicações intraoperatórias/pós-operatórias:</label>
+                    <input type="text" id="intComplicacoes">
+                </div>
             </div>
         </div>
 
@@ -396,6 +400,7 @@
             const intDia = document.getElementById("intDia").value;
             const intSindromes = document.getElementById("intSindromes").value;
             const intExames = document.getElementById("intExames").value;
+            const intComplicacoes = document.getElementById("intComplicacoes").value;
 
             // Formatação de datas e quebras
             const nl = "\n";
@@ -422,23 +427,26 @@
                 "Observações: " + observacoes;
 
             // 2. Geração da Evolução Formatada
-            document.getElementById("saidaEvolucao").value = 
+            const textoEvolucao = 
                 "EVOLUCAO" + dnl + 
                 nome + dnl + 
                 "Data: " + dataHoje + dnl + 
                 h + "CIRURGIA GERAL - ENFERMARIA" + dnl + 
                 h + "HD: " + intSindromes + dnl + 
-                h + "HPMA:" + dnl + 
+                h + "HPMA: " + intComplicacoes + dnl + 
                 h + "AP: " + ap + dnl + 
                 h + "MUC: " + muc + dnl + 
                 h + "ALERGIAS: " + alergias + dnl + 
                 h + "HEV: " + hev + dnl + 
                 h + "ACX: " + acx + dnl + 
-                h + "EVOLUCAO: Avalio paciente em leito de enfermaria, hemodinamicamente estavel, lucido, contactuante e colaborativo. Dieta " + dieta + ". Diurese " + diurese + ". Evacuacao " + evacuacao + ". Refere " + queixas + ". Em uso de " + atb + ". " + observacoes + "." + dnl + 
+                h + "EVOLUCAO: Avalio paciente em leito de enfermaria, hemodinamicamente estavel, lucido, orientado, contactuante e colaborativo. Dieta " + dieta + ". Diurese " + diurese + ". Evacuacao " + evacuacao + ". Refere " + queixas + ". Em uso de " + atb + ". " + observacoes + "." + dnl + 
                 h + "EXAME FISICO: REG, CORADA, HIDRATADA, ACIANOTICA, ANICTERICA, AFEBRIL. ABDOME FLACIDO, PALPACAO ABDOMINAL SUPERFICIAL E PROFUNDA " + palpacao + ", suturas " + suturas + " e " + outrasInfo + "." + dnl + 
                 h + "EXAMES LABORATORIAIS: " + exLab + dnl + 
                 h + "EXAMES DE IMAGEM: " + exImg + dnl + 
                 h + "CONDUTA: Conforme discutido com preceptoria,";
+
+            // Aplica caixa alta/letras maiúsculas na Evolução Formatada
+            document.getElementById("saidaEvolucao").value = textoEvolucao.toUpperCase();
         }
 
         // Função de Cópia Rápida para o Celular
